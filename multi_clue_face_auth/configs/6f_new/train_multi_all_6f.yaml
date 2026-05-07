@@ -1,0 +1,45 @@
+# 6-frame protocol: merged four-manipulation fusion
+# Checkpoints: checkpoints_6f_new/all/multi_f3_fad/
+seed: 42
+
+data:
+  data_root: official_type
+  fake_technique: all
+  train_frame_downsample: 3
+  num_workers: 4
+
+model:
+  type: multi
+  backbone: efficientnet_b0
+  freq_backbone: efficientnet_b0
+  freq_pretrained: true
+  fad_xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  num_classes: 2
+  dropout: 0.4
+
+freq:
+  mode: f3_fad
+  align_f3net_fad: true
+  fad_grid_size: 112
+  channels: block
+  imagenet_norm: true
+  dct_norm_mode: fixed
+  clip_max: 10.0
+
+train:
+  device: cuda
+  epochs: 50
+  freq_init_ckpt: null
+  loss_weights: [1.0, 0.8, 1.2]
+  freq_lr_multiplier: 1.5
+  batch_size: 16
+  lr: 0.0002
+  weight_decay: 0.0002
+  image_size: 224
+  patience: 12
+  scheduler: cosine
+  min_lr: 1.0e-7
+  label_smoothing: 0.1
+  amp: true
+  ckpt_root: checkpoints_6f_new
+  ckpt_layout: by_technique

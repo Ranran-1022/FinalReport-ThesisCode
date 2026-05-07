@@ -1,0 +1,44 @@
+# 6-frame protocol: Xception spatial backbone + FAD frequency branch (three-branch)
+# Checkpoints: checkpoints_6f_xcep/{fake_technique}/multi_xception_f3_fad/
+seed: 42
+
+data:
+  data_root: official_type
+  fake_technique: Deepfakes
+  train_frame_downsample: 1
+  num_workers: 4
+
+model:
+  type: multi
+  backbone: xception
+  xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  freq_backbone: efficientnet_b0
+  freq_pretrained: true
+  fad_xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  num_classes: 2
+  dropout: 0.25
+
+freq:
+  mode: f3_fad
+  align_f3net_fad: true
+  fad_grid_size: 112
+  channels: block
+  imagenet_norm: true
+  dct_norm_mode: fixed
+  clip_max: 10.0
+
+train:
+  device: cuda
+  epochs: 50
+  loss_weights: [0.8, 0.6, 1.4]
+  freq_lr_multiplier: 2.0
+  batch_size: 16
+  lr: 0.0001
+  weight_decay: 0.0001
+  image_size: 224
+  patience: 12
+  scheduler: cosine
+  min_lr: 1.0e-7
+  amp: true
+  ckpt_root: checkpoints_6f_xcep
+  ckpt_layout: by_technique

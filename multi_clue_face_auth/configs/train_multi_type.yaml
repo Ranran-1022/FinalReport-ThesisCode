@@ -1,0 +1,59 @@
+# Three-branch training (spatial + frequency + fusion) with balanced 1:1 real/fake per manipulation.
+# Data: FF++ extracted frames under official_type layout (fake/<ManipulationName>/...).
+#
+# Checkpoint path (ckpt_layout=by_technique):
+#   {ckpt_root}/{fake_technique}/multi_f3_fad/multi_three_branches_best.pt
+#
+# freq_init_ckpt: frequency-only freq_best.pt; must match freq settings below; can point to another manipulation for transfer init.
+# CLI --fake-technique overrides data.fake_technique without editing this file.
+seed: 42
+
+data:
+  data_root: official_type   # config.paths.FF_FRAMES_OFFICIAL_TYPE_ROOT
+  fake_technique: FaceSwap   # default; override with --fake-technique
+  train_frame_downsample: 1  # train-set frame stride; try 1/2/3 for ablations
+  num_workers: 4
+
+model:
+  type: multi
+  # backbone: efficientnet_b0 | efficientnet_b4 | xception; default efficientnet_b0
+  backbone: efficientnet_b0
+  # Frequency backbone defaults to same as spatial + ImageNet pretrain; if you change freq_backbone, tune freq_pretrained / normalization
+  freq_backbone: efficientnet_b0
+  freq_pretrained: true
+  # f3_fad: load cadene Xception weights for frequency path only (same as f3net_paper); path relative to repo root
+  fad_xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  num_classes: 2
+  dropout: 0.3
+
+freq:
+  # dct: block DCT numpy pipeline; f3_fad: F3-style FAD
+  mode: f3_fad
+  # Same as train_freq_our_frequency_branch.yaml: full-image DCT at image_size (fad_grid_size ignored when align is on)
+  align_f3net_fad: true
+  # DCT side length when align is false; when align is true, effective size is train.image_size
+  fad_grid_size: 112
+  channels: block   # used when mode=dct
+  imagenet_norm: true
+  dct_norm_mode: fixed
+  clip_max: 10.0
+
+train:
+  device: cuda
+  epochs: 30
+  # Single-branch freq_best; cwd-relative. {fake_technique} expands to current data.fake_technique (incl. CLI override)
+  # To freeze init from one manipulation, use a literal path, e.g. checkpoints/FaceSwap/freq_f3_fad/freq_best.pt
+  freq_init_ckpt: "checkpoints/{fake_technique}/freq_f3_fad/freq_best.pt"
+  # Loss weights [spatial, freq, fusion]
+  loss_weights: [1.0, 1.0, 1.0]
+  # Slightly higher freq LR helps when adapting Xception from scratch under f3_fad (avoid AUC ~ 0.5)
+  freq_lr_multiplier: 2.0
+  # Full-image FAD is VRAM-heavy; 16 aligns with freq-only align recipe; use 8 if OOM
+  batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.0001
+  image_size: 224
+  patience: 10
+  # Separate root from single-branch checkpoints/
+  ckpt_root: checkpoints-fusion-from-freq
+  ckpt_layout: by_technique

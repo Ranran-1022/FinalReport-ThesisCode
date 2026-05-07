@@ -1,0 +1,30 @@
+# Dataset
+datasets/
+data/
+FF++/
+Celeb-DF/
+
+# Model weights
+*.pth
+*.pt
+*.ckpt
+checkpoints/
+weights/
+
+# Logs
+logs/
+runs/
+wandb/
+
+# Python cache
+__pycache__/
+*.pyc
+.cache/
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db

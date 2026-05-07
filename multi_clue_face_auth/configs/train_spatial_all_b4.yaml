@@ -1,0 +1,36 @@
+# Spatial EfficientNet-B4 on all four manipulations (merged).
+#
+# Usage:
+#   python -m multi_clue_face_auth.train \
+#     --config multi_clue_face_auth/configs/train_spatial_all_b4.yaml \
+#     --mode spatial
+#
+# Checkpoints:
+#   checkpoints/all_techniques/spatial/spatial_efficientnet_b4_best.pt
+seed: 42
+
+data:
+  data_root: official_type
+  fake_technique: all
+  num_workers: 4
+
+model:
+  type: spatial
+  backbone: efficientnet_b4
+  num_classes: 2
+  dropout: 0.3
+
+train:
+  device: cuda
+  epochs: 40
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.0002
+  image_size: 224
+  patience: 10
+  scheduler: cosine
+  min_lr: 1.0e-6
+  label_smoothing: 0.1
+  amp: true
+  ckpt_root: checkpoints
+  ckpt_layout: by_technique

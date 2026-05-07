@@ -1,0 +1,37 @@
+# Spatial baseline: Xception (Cadene ImageNet pretrained)
+#
+# Usage:
+#   python -m multi_clue_face_auth.train \
+#     --config multi_clue_face_auth/configs/train_spatial_xception.yaml \
+#     --mode spatial \
+#     [--fake-technique Deepfakes]
+#
+# Checkpoints:
+#   checkpoints/<fake_technique>/spatial/spatial_xception_best.pt
+#
+# xception_pretrained is relative to the working directory (usually repo root).
+seed: 42
+
+data:
+  data_root: official_type
+  fake_technique: Deepfakes
+  num_workers: 4
+
+model:
+  type: spatial
+  backbone: xception
+  xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  num_classes: 2
+  dropout: 0.3
+
+train:
+  device: cuda
+  epochs: 30
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.0001
+  image_size: 299
+  patience: 7
+  amp: true
+  ckpt_root: checkpoints
+  ckpt_layout: by_technique

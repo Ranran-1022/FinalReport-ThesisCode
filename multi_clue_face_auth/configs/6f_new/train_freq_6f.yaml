@@ -1,0 +1,42 @@
+# 6-frame protocol: frequency-only branch with align_f3net_fad (same recipe as train_freq_our_frequency_branch.yaml).
+# Checkpoints: checkpoints_6f_new/{fake_technique}/freq_f3_fad/
+seed: 42
+
+data:
+  data_root: official_type
+  fake_technique: Deepfakes
+  num_workers: 4
+
+model:
+  freq_backbone: efficientnet_b0
+  freq_pretrained: true
+  fad_xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  num_classes: 2
+  dropout: 0.2
+
+freq:
+  mode: f3_fad
+  align_f3net_fad: true
+  fad_grid_size: 112
+  channels: block
+  imagenet_norm: true
+  dct_norm_mode: fixed
+  clip_max: 10.0
+
+train:
+  device: cuda
+  image_size: 224
+  epochs: 50
+  batch_size: 16
+  optimizer: sgd
+  lr: 0.002
+  momentum: 0.9
+  weight_decay: 0.0
+  freq_lr_multiplier: 1.0
+  amp: false
+  log_every_batches: 20
+  patience: 15
+  scheduler: plateau
+  lr_plateau_patience: 4
+  ckpt_root: checkpoints_6f_new
+  ckpt_layout: by_technique

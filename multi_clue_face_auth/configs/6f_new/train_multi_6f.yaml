@@ -1,0 +1,50 @@
+# 6-frame protocol: three-branch fusion (warm-start fusion from spatial + frequency branches).
+# Checkpoints: checkpoints_6f_new/{fake_technique}/multi_f3_fad/
+#
+# Example:
+#   python -m multi_clue_face_auth.train \
+#     --config multi_clue_face_auth/configs/6f_new/train_multi_6f.yaml \
+#     --mode multi --fake-technique Face2Face \
+#     --spatial-init-ckpt path/to/Face2Face/spatial/spatial_efficientnet_b0_best.pt \
+#     --freq-init-ckpt path/to/Face2Face/freq_f3_fad/freq_best.pt
+seed: 42
+
+data:
+  data_root: official_type
+  fake_technique: Deepfakes
+  train_frame_downsample: 1
+  num_workers: 4
+
+model:
+  type: multi
+  backbone: efficientnet_b0
+  freq_backbone: efficientnet_b0
+  freq_pretrained: true
+  fad_xception_pretrained: f3net_paper/pretrained/xception-b5690688.pth
+  num_classes: 2
+  dropout: 0.3
+
+freq:
+  mode: f3_fad
+  align_f3net_fad: true
+  fad_grid_size: 112
+  channels: block
+  imagenet_norm: true
+  dct_norm_mode: fixed
+  clip_max: 10.0
+
+train:
+  device: cuda
+  epochs: 40
+  loss_weights: [1.0, 0.8, 1.2]
+  freq_lr_multiplier: 1.5
+  batch_size: 16
+  lr: 0.0002
+  weight_decay: 0.0001
+  image_size: 224
+  patience: 10
+  scheduler: cosine
+  min_lr: 1.0e-7
+  amp: true
+  ckpt_root: checkpoints_6f_new
+  ckpt_layout: by_technique
